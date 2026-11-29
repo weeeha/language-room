@@ -51,6 +51,22 @@ describe("form state and scenario object", () => {
     expect(back).toEqual(original);
   });
 
+  it("keeps phrase glosses through the form and drops the gloss of a removed phrase", () => {
+    const original = cafe();
+    expect(original.targets.glosses?.["Bom dia"]).toBe("good morning");
+    const state = formFromScenario(original);
+    const back = buildScenario({ ...state, phrases: state.phrases.filter((p) => p !== "Bom dia") }, original.version);
+    expect(back.targets.glosses?.["Bom dia"]).toBeUndefined();
+    expect(back.targets.glosses?.["Quanto é?"]).toBe("How much is it?");
+    expect(validateScenario(back).valid).toBe(true);
+  });
+
+  it("writes no glosses key when no phrase has a gloss", () => {
+    const original = cafe();
+    delete original.targets.glosses;
+    expect("glosses" in buildScenario(formFromScenario(original), 1).targets).toBe(false);
+  });
+
   it("round trips a scenario with place.prompt and no scene", () => {
     const original = cafe();
     delete original.place.scene;

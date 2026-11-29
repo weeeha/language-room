@@ -105,6 +105,7 @@ Rules enforced by the validator:
 - `language.code` is a BCP 47 tag.
 - `place.scene` may be absent. The scenario then plays without a scene.
 - Every `signage.text` is authored. The generated scene's own text is never read.
+- `targets.glosses` is optional. It maps a target phrase, written exactly as in `targets.phrases`, to the English shown on the brief, for example `{ "Bom dia": "good morning" }`. A key that is not a listed phrase is an error. Added 2026-11-29 so the brief matches the approved draft, where every useful word has English.
 - `reviewed` must be present for a scenario to appear in the library. A fluent reviewer checks the persona, the target phrases and the signage text.
 
 ### 4.2 Session

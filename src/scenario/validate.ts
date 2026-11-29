@@ -72,7 +72,8 @@ export interface Scenario {
     steps: { id: string; hint: string }[];
     completion?: string;
   };
-  targets: { phrases: string[]; grammar: string[] };
+  /** glosses maps a target phrase, written exactly as in phrases, to its English meaning for the brief. */
+  targets: { phrases: string[]; grammar: string[]; glosses?: Record<string, string> };
   reviewed?: { by: string; on: string };
 }
 
@@ -307,6 +308,18 @@ export function validateScenario(input: unknown): ValidationResult {
   if (targets) {
     c.stringArray(targets, "phrases", "targets.phrases", true);
     c.stringArray(targets, "grammar", "targets.grammar", false);
+    if (targets.glosses !== undefined) {
+      const glosses = targets.glosses;
+      if (!isObj(glosses) || Array.isArray(glosses)) c.fail("targets.glosses", "must be an object from target phrase to English gloss");
+      else {
+        const phrases = Array.isArray(targets.phrases) ? targets.phrases : [];
+        for (const [phrase, gloss] of Object.entries(glosses)) {
+          const p = `targets.glosses[${JSON.stringify(phrase)}]`;
+          if (!phrases.includes(phrase)) c.fail(p, "must be a phrase listed in targets.phrases, written the same way");
+          if (!isText(gloss)) c.fail(p, "must be a non-empty string");
+        }
+      }
+    }
   }
 
   if (input.reviewed !== undefined) {
