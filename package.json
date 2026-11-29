@@ -19,7 +19,8 @@
     "steps:live": "tsx scripts/steps-live.ts",
     "recap:live": "tsx scripts/recap-live.ts",
     "session:synthetic": "tsx scripts/synthetic-session.ts",
-    "check:level": "tsx scripts/check-level.ts"
+    "check:level": "tsx scripts/check-level.ts",
+    "check:chrome": "tsx scripts/chrome-check.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
