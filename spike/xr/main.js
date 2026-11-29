@@ -10,12 +10,11 @@ import { summarizeFrames } from "./stats.mjs";
 import { thinSplats } from "./thin.mjs";
 import { buildTurnRecord } from "./record.mjs";
 import { meetsGoRule } from "./gorule.mjs";
+import { describeVoice, probeVoice } from "./voice.mjs";
 
 // SparkXr's own default. Recorded with each run because fps depends on it.
 const FRAMEBUFFER_SCALE = 0.5;
 
-// Set by the voice probe (plan task 5) to listen for the controller trigger in a session.
-let onSessionStart = null;
 
 const readout = document.getElementById("readout");
 const micButton = document.getElementById("mic");
@@ -45,6 +44,34 @@ function show() {
 
 function post(record) {
   fetch("/results", { method: "POST", body: JSON.stringify(record) }).catch(() => {});
+}
+
+async function runVoiceProbe(inSession) {
+  micButton.disabled = true;
+  const record = await probeVoice({ inSession });
+  state.voices.push({ ...record, summary: describeVoice(record) });
+  post(record);
+  micButton.disabled = false;
+  show();
+}
+
+micButton.addEventListener("click", () => runVoiceProbe(false));
+micButton.disabled = false;
+
+// Inside a session the page's buttons are out of reach, so the first trigger press runs the probe once.
+let voiceInThisSession = false;
+let triggersWired = false;
+function onSessionStart(renderer) {
+  voiceInThisSession = false;
+  if (triggersWired) return;
+  triggersWired = true;
+  for (const i of [0, 1]) {
+    renderer.xr.getController(i).addEventListener("select", () => {
+      if (voiceInThisSession) return;
+      voiceInThisSession = true;
+      runVoiceProbe(true);
+    });
+  }
 }
 
 if (params.error) {
@@ -145,7 +172,7 @@ function start() {
       state.vr = "in session";
       run = { begin: performance.now() + params.settleMs, times: [], frameRate: session?.frameRate, supportedFrameRates: session?.supportedFrameRates };
       state.measuring = "sit still for 2 s, then look slowly left, right, up and down";
-      onSessionStart?.(renderer);
+      onSessionStart(renderer);
       show();
     },
     onExitXr() {
