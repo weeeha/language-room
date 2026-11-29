@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createLocalLlm } from "../src/providers/adapters/llm-local";
 import { judgeSteps } from "../src/conversation/steps";
 import { validateScenario } from "../src/scenario/validate";
+import { scoreCase, summarize, type CaseOutcome } from "./steps-score";
 
 const baseUrl = process.env.STEPS_BASE_URL ?? "http://127.0.0.1:5188";
 const parsed = validateScenario(JSON.parse(readFileSync(new URL("../scenarios/lisbon-cafe-pt.json", import.meta.url), "utf8")));
@@ -124,21 +125,25 @@ const cases: { name: string; history: Line[]; stepsDone?: string[]; expected: st
   },
 ];
 
-let failures = 0;
-let knownMisses = 0;
+const outcomes: CaseOutcome[] = [];
 for (const c of cases) {
+  const errors: string[] = [];
   const actual = await judgeSteps(llm, {
     scenario,
     history: c.history,
     stepsDone: c.stepsDone ?? [],
-    onError: (m) => console.log(`  judge error: ${m}`),
+    onError: (m) => {
+      errors.push(m);
+      console.log(`  judge error: ${m}`);
+    },
   });
-  const ok = JSON.stringify(actual) === JSON.stringify(c.expected);
-  if (!ok && c.knownMiss) knownMisses += 1;
-  else if (!ok) failures += 1;
-  console.log(`${ok ? "ok  " : c.knownMiss ? "MISS" : "FAIL"} ${c.name}: expected [${c.expected.join(", ")}] actual [${actual.join(", ")}]`);
+  const outcome = scoreCase({ expected: c.expected, actual, errors, knownMiss: c.knownMiss });
+  outcomes.push(outcome);
+  const label = { ok: "ok  ", miss: "MISS", fail: "FAIL" }[outcome];
+  console.log(`${label} ${c.name}: expected [${c.expected.join(", ")}] actual [${actual.join(", ")}]`);
 }
+const total = summarize(outcomes);
 console.log(
-  `${cases.length - failures - knownMisses} of ${cases.length} cases match, ${knownMisses} known miss, ${failures} unexpected mismatch`,
+  `${total.ok} of ${cases.length} cases match, ${total.miss} known miss, ${total.fail} failed (a judge error counts as failed)`,
 );
-process.exit(failures === 0 ? 0 : 1);
+process.exit(total.exitCode);
