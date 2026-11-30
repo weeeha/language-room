@@ -28,7 +28,18 @@ describe("briefContent", () => {
       "Quanto é?",
       "o pastel de nata",
     ]);
-    expect(c.words.filter((w) => w.gloss).map((w) => [w.portuguese, w.gloss])).toEqual([["o pastel de nata", "custard tart"]]);
+    // Same English as the approved draft (draft/brief.html), so no row has an empty English cell.
+    expect(c.words.map((w) => [w.portuguese, w.gloss])).toEqual([
+      ["Bom dia", "good morning"],
+      ["Queria um café, por favor", "I would like a coffee, please"],
+      ["A conta, por favor", "the bill, please"],
+      ["Quanto é?", "How much is it?"],
+      ["o pastel de nata", "custard tart"],
+    ]);
+  });
+  it("leaves the gloss out for a phrase the scenario has no gloss for", () => {
+    const bare = { ...scenario, targets: { phrases: ["Bom dia"], grammar: [] } };
+    expect(briefContent(bare).words[0]).toEqual({ portuguese: "Bom dia" });
   });
   it("does not list a word twice", () => {
     const twice = { ...scenario, targets: { ...scenario.targets, phrases: ["o pastel de nata"] } };

@@ -1,0 +1,337 @@
+{
+  "date": "2026-11-29",
+  "scenarioId": "lisbon-cafe-pt",
+  "level": "A2",
+  "models": {
+    "llm": "gemma-4-E4B-it-Q8_0.gguf",
+    "stt": "whisper.cpp via /api/stt/local",
+    "tts": "none (no-audio stand-in)",
+    "voice": "macOS say -v Joana"
+  },
+  "session": {
+    "id": "d768bf64-8ba5-49b0-82e8-28abf46f1de9",
+    "scenarioId": "lisbon-cafe-pt",
+    "scenarioVersion": 1,
+    "startedAt": 112.523083,
+    "turns": [
+      {
+        "id": "4d6cf6ee-f2ef-4f61-9905-d6d5a9099c18",
+        "role": "character",
+        "text": "Bom dia. O que vai querer hoje?",
+        "at": 535.731125,
+        "level": {
+          "averageWords": 3.5,
+          "flagged": false
+        }
+      },
+      {
+        "id": "2e510689-d301-45ad-9ecd-a64635f679e4",
+        "role": "learner",
+        "text": "Bom dia.",
+        "heardText": "Bom dia.",
+        "confirmed": true,
+        "at": 22716.191791
+      },
+      {
+        "id": "6d95ddd7-5f73-4bc3-91e7-c7043e6600da",
+        "role": "character",
+        "text": "Um café e um pastel de nata, por favor.",
+        "at": 23080.922083,
+        "latencyMs": 657.5910829999993,
+        "level": {
+          "averageWords": 9,
+          "flagged": false
+        }
+      },
+      {
+        "id": "7c4e4253-fee3-4906-94ac-245b63410777",
+        "role": "learner",
+        "text": "Queria uma café e um pastel de nata, por favor.",
+        "heardText": "Queria uma café e um pastel de nata, por favor.",
+        "confirmed": true,
+        "at": 29760.033375
+      },
+      {
+        "id": "523251e9-c382-4a74-a8b0-34ee884878b2",
+        "role": "character",
+        "text": "Aqui está. Quer mais alguma coisa?",
+        "at": 30304.925166,
+        "latencyMs": 615.1556659999987,
+        "level": {
+          "averageWords": 3,
+          "flagged": false
+        }
+      },
+      {
+        "id": "cfd1311e-d4f6-4980-8422-43ae29431a1a",
+        "role": "learner",
+        "text": "Sim, é tudo. Quanto é?",
+        "heardText": "Sim, é tudo. Quanto é?",
+        "confirmed": true,
+        "at": 45304.353458
+      },
+      {
+        "id": "f0b8342f-7766-45d2-8348-8daaa2cae0ba",
+        "role": "character",
+        "text": "A conta, por favor.",
+        "at": 45868.0345,
+        "latencyMs": 703.9667079999999,
+        "level": {
+          "averageWords": 4,
+          "flagged": false
+        }
+      },
+      {
+        "id": "3c6031c4-a0d1-468a-b9be-17e007e02488",
+        "role": "learner",
+        "text": "Eu não sabe quanto custa o galão.",
+        "heardText": "Eu não sabe quanto custa o galão.",
+        "confirmed": true,
+        "at": 56696.369791
+      },
+      {
+        "id": "a7adad88-e554-43f1-91be-1bb55c8435d2",
+        "role": "character",
+        "text": "O galão custa um euro e sessenta cêntimos.",
+        "at": 56925.256208,
+        "latencyMs": 552.5169999999998,
+        "level": {
+          "averageWords": 8,
+          "flagged": false
+        }
+      },
+      {
+        "id": "4474f312-f4b7-4603-aa9f-38437a2b8822",
+        "role": "learner",
+        "text": "Gosto muito de um café daqui.",
+        "heardText": "Gosto muito de um café daqui.",
+        "confirmed": true,
+        "at": 75949.758458
+      },
+      {
+        "id": "9c23455f-f966-4c8a-a0e5-1ba77ca58536",
+        "role": "character",
+        "text": "Fico feliz por isso. Quer pagar agora?",
+        "at": 76173.922,
+        "latencyMs": 370.20829100000265,
+        "level": {
+          "averageWords": 3.5,
+          "flagged": false
+        }
+      },
+      {
+        "id": "0388a22a-e315-4f93-ae01-468232a18fc2",
+        "role": "learner",
+        "text": "A conta? Por favor. Obrigado.",
+        "heardText": "A conta? Por favor. Obrigado.",
+        "confirmed": true,
+        "at": 106467.852958
+      },
+      {
+        "id": "21864719-75d3-4d30-9cff-d5c13c6cef7a",
+        "role": "character",
+        "text": "Aqui está a conta. Muito obrigado pela visita.",
+        "at": 106691.481333,
+        "latencyMs": 341.84233400000085,
+        "level": {
+          "averageWords": 4,
+          "flagged": false
+        }
+      }
+    ],
+    "issues": [
+      {
+        "span": "uma café",
+        "type": "grammar",
+        "suggestion": "um café",
+        "rule": "Gender agreement (Café is masculine)",
+        "verdict": "correct",
+        "reason": "Café is a masculine noun in Portuguese.",
+        "id": "issue-mx25y0z5-1",
+        "turnId": "7c4e4253-fee3-4906-94ac-245b63410777",
+        "shown": true
+      },
+      {
+        "span": "sabe",
+        "type": "grammar",
+        "suggestion": "sei",
+        "rule": "Verb conjugation (saber)",
+        "verdict": "correct",
+        "reason": "The correct conjugation for 'Eu' is 'sei', not 'sabe'.",
+        "id": "issue-mx25yolm-2",
+        "turnId": "3c6031c4-a0d1-468a-b9be-17e007e02488",
+        "shown": true
+      },
+      {
+        "span": "Gosto muito de um café daqui",
+        "type": "register",
+        "suggestion": "Queria um café, por favor",
+        "rule": "Inappropriate verb for placing an order",
+        "verdict": "incorrect",
+        "reason": "The sentence is grammatically correct, although it expresses a preference rather than making a request.",
+        "id": "issue-mx25zc4o-3",
+        "turnId": "4474f312-f4b7-4603-aa9f-38437a2b8822",
+        "shown": false
+      }
+    ],
+    "stepsDone": [
+      "greet",
+      "order",
+      "pay"
+    ],
+    "providers": {
+      "stt": "stt-whisper-local",
+      "llm": "llm-local",
+      "analyzer": "llm-local",
+      "reviewer": "llm-local",
+      "tts": "tts-none-synthetic"
+    },
+    "errors": [],
+    "endedAt": 112501.896291,
+    "endReason": "goal"
+  },
+  "recap": {
+    "sessionId": "d768bf64-8ba5-49b0-82e8-28abf46f1de9",
+    "phrasesUsed": [
+      "Bom dia",
+      "Quanto é?",
+      "A conta, por favor"
+    ],
+    "mistakes": [
+      {
+        "learnerText": "Queria uma café e um pastel de nata, por favor.",
+        "corrected": "Queria um café e um pastel de nata, por favor.",
+        "rule": "Gender agreement (Café is masculine)",
+        "reason": "Café is a masculine noun in Portuguese.",
+        "turnId": "7c4e4253-fee3-4906-94ac-245b63410777"
+      },
+      {
+        "learnerText": "Eu não sabe quanto custa o galão.",
+        "corrected": "Eu não sei quanto custa o galão.",
+        "rule": "Verb conjugation (saber)",
+        "reason": "The correct conjugation for 'Eu' is 'sei', not 'sabe'.",
+        "turnId": "3c6031c4-a0d1-468a-b9be-17e007e02488"
+      }
+    ],
+    "practise": [
+      {
+        "phrase": "Queria um café, por favor",
+        "why": "It is a polite way to order something.",
+        "example": "Eu queria um pão, por favor",
+        "source": "unmet-target"
+      },
+      {
+        "phrase": "Bom dia",
+        "why": "You use this greeting in the morning.",
+        "example": "Bom dia, como está",
+        "source": "target"
+      },
+      {
+        "phrase": "A conta, por favor",
+        "why": "You use this phrase when you want to pay.",
+        "example": "A conta, por favor, é cara",
+        "source": "target"
+      }
+    ],
+    "generatedAt": 1795976432665,
+    "summary": {
+      "learnerTurns": 6,
+      "stepsDone": 3,
+      "stepsTotal": 3
+    }
+  },
+  "script": [
+    {
+      "id": "l1",
+      "text": "Bom dia."
+    },
+    {
+      "id": "l2",
+      "text": "Queria uma café e um pastel de nata, por favor.",
+      "error": {
+        "kind": "gender article",
+        "span": "uma café",
+        "expected": "um café",
+        "correctedLine": "Queria um café e um pastel de nata, por favor."
+      }
+    },
+    {
+      "id": "l3",
+      "text": "Sim, é tudo. Quanto é?"
+    },
+    {
+      "id": "l4",
+      "text": "Eu não sabe quanto custa o galão.",
+      "error": {
+        "kind": "verb form",
+        "span": "sabe",
+        "expected": "sei",
+        "correctedLine": "Eu não sei quanto custa o galão."
+      }
+    },
+    {
+      "id": "l5",
+      "text": "Gosto muito de o café daqui.",
+      "error": {
+        "kind": "missing contraction",
+        "span": "de o café",
+        "expected": "do café",
+        "correctedLine": "Gosto muito do café daqui."
+      }
+    },
+    {
+      "id": "l6",
+      "text": "A conta, por favor. Obrigado."
+    },
+    {
+      "id": "l7",
+      "text": "Bom dia."
+    }
+  ],
+  "turnScriptIds": {
+    "2e510689-d301-45ad-9ecd-a64635f679e4": "l1",
+    "7c4e4253-fee3-4906-94ac-245b63410777": "l2",
+    "cfd1311e-d4f6-4980-8422-43ae29431a1a": "l3",
+    "3c6031c4-a0d1-468a-b9be-17e007e02488": "l4",
+    "4474f312-f4b7-4603-aa9f-38437a2b8822": "l5",
+    "0388a22a-e315-4f93-ae01-468232a18fc2": "l6"
+  },
+  "median": 583.8363329999993,
+  "score": {
+    "learnerLines": 6,
+    "heardDiffers": 1,
+    "caught": 2,
+    "missed": 1,
+    "wrongOnCleanLines": 0,
+    "extraShownOnErrorLines": 0,
+    "errors": [
+      {
+        "lineId": "l2",
+        "kind": "gender article",
+        "scripted": "Queria uma café e um pastel de nata, por favor.",
+        "heard": "Queria uma café e um pastel de nata, por favor.",
+        "expected": "um café",
+        "status": "caught",
+        "reason": "caught"
+      },
+      {
+        "lineId": "l4",
+        "kind": "verb form",
+        "scripted": "Eu não sabe quanto custa o galão.",
+        "heard": "Eu não sabe quanto custa o galão.",
+        "expected": "sei",
+        "status": "caught",
+        "reason": "caught"
+      },
+      {
+        "lineId": "l5",
+        "kind": "missing contraction",
+        "scripted": "Gosto muito de o café daqui.",
+        "heard": "Gosto muito de um café daqui.",
+        "expected": "do café",
+        "status": "missed",
+        "reason": "the heard text is not the scripted line"
+      }
+    ]
+  }
+}

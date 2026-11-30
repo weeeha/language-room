@@ -58,6 +58,8 @@ export interface FormState {
   steps: StepRow[];
   phrases: string[];
   grammar: string[];
+  /** English gloss per target phrase, carried over from a loaded scenario. The form has no gloss control yet. */
+  glosses?: Record<string, string>;
   /** Carried over from a loaded scenario. The form has no control that sets it before task 26. */
   reviewed?: { by: string; on: string };
 }
@@ -271,6 +273,11 @@ export function buildScenario(state: FormState, version: number): Scenario {
   };
   if (state.completion) goal.completion = state.completion;
 
+  // A gloss follows its phrase: a removed phrase loses its gloss, and no phrase with a gloss means no glosses key.
+  const phrases = state.phrases.map(trim).filter(Boolean);
+  const kept = Object.entries(state.glosses ?? {}).filter(([phrase, gloss]) => phrases.includes(trim(phrase)) && trim(gloss));
+  const glosses = kept.length > 0 ? Object.fromEntries(kept.map(([phrase, gloss]) => [trim(phrase), trim(gloss)])) : undefined;
+
   const out: Record<string, unknown> = {
     id: trim(state.id),
     version,
@@ -281,8 +288,9 @@ export function buildScenario(state: FormState, version: number): Scenario {
     character,
     goal,
     targets: {
-      phrases: state.phrases.map(trim).filter(Boolean),
+      phrases,
       grammar: state.grammar.map(trim).filter(Boolean),
+      ...(glosses ? { glosses } : {}),
     },
   };
   if (state.reviewed) out.reviewed = { ...state.reviewed };
@@ -321,6 +329,7 @@ export function formFromScenario(s: Scenario): FormState {
     phrases: [...s.targets.phrases],
     grammar: [...s.targets.grammar],
   };
+  if (s.targets.glosses) state.glosses = { ...s.targets.glosses };
   if (s.character.anchor) state.anchor = [...s.character.anchor];
   if (s.character.voice) state.voice = structuredClone(s.character.voice);
   if (s.goal.completion) state.completion = s.goal.completion;
@@ -425,6 +434,7 @@ export function fieldKeyForPath(path: string): string {
     [/^goal\.steps\[(\d+)\]\.(id|hint)$/, "steps[$1].$2"],
     [/^goal\.steps(\[\d+\])?$/, "steps"],
     [/^targets\.phrases(\[\d+\])?$/, "phrases"],
+    [/^targets\.glosses/, "phrases"],
     [/^targets\.grammar(\[\d+\])?$/, "grammar"],
     [/^place\.name$/, "placeName"],
     [/^place\.prompt$/, "placePrompt"],

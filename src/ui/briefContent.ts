@@ -50,7 +50,7 @@ export function briefContent(scenario: Scenario): BriefContent {
     seen.set(key, words.length);
     words.push(gloss ? { portuguese, gloss } : { portuguese });
   };
-  for (const phrase of scenario.targets.phrases) add(phrase);
+  for (const phrase of scenario.targets.phrases) add(phrase, scenario.targets.glosses?.[phrase]);
   for (const spot of scenario.place.hotspots ?? []) add(spot.word, spot.gloss);
   return {
     title: scenario.title,

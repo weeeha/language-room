@@ -50,6 +50,12 @@ export function validScenario(): Record<string, unknown> {
     targets: {
       phrases: ["Bom dia", "Queria um café, por favor", "A conta, por favor", "Quanto é?"],
       grammar: ["polite request with 'queria'", "indefinite articles um/uma"],
+      glosses: {
+        "Bom dia": "good morning",
+        "Queria um café, por favor": "I would like a coffee, please",
+        "A conta, por favor": "the bill, please",
+        "Quanto é?": "How much is it?",
+      },
     },
     reviewed: { by: "fluent-reviewer-id", on: "2026-11-01" },
   };

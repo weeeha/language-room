@@ -43,6 +43,35 @@ describe("validateScenario", () => {
     }
   });
 
+  it("accepts English glosses for target phrases and keeps them optional", () => {
+    const input = validScenario();
+    const targets = input.targets as { phrases: string[]; glosses?: Record<string, string> };
+    targets.glosses = { [targets.phrases[0] as string]: "good morning" };
+    const result = validateScenario(input);
+    expect(result.valid).toBe(true);
+    if (result.valid) expect(result.scenario.targets.glosses).toEqual({ [targets.phrases[0] as string]: "good morning" });
+  });
+
+  it("rejects a gloss for a phrase that is not a target phrase, naming the phrase", () => {
+    const input = validScenario();
+    (input.targets as Record<string, unknown>).glosses = { "Boa tarde": "good afternoon" };
+    const result = validateScenario(input);
+    expect(result.valid).toBe(false);
+    if (!result.valid) expect(result.errors.join("\n")).toContain('targets.glosses["Boa tarde"]');
+  });
+
+  it("rejects an empty gloss and a glosses value that is not an object", () => {
+    const empty = validScenario();
+    const targets = empty.targets as { phrases: string[]; glosses?: Record<string, string> };
+    targets.glosses = { [targets.phrases[0] as string]: " " };
+    expect(validateScenario(empty).valid).toBe(false);
+    const list = validScenario();
+    (list.targets as Record<string, unknown>).glosses = ["good morning"];
+    const result = validateScenario(list);
+    expect(result.valid).toBe(false);
+    if (!result.valid) expect(result.errors.join("\n")).toContain("targets.glosses");
+  });
+
   it("accepts a character anchor and keeps it optional", () => {
     expect(validateScenario(validScenario()).valid).toBe(true);
     const input = validScenario();

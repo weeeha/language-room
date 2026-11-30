@@ -102,6 +102,7 @@ npm run eval:stt:synthetic  # local Whisper on synthetic voice sentences
 npm run steps:live          # goal-step judge against the local model
 npm run session:synthetic   # scripted learner through the whole café scenario, writes a review sheet
 npm run check:level         # words per sentence of the character lines
+npm run check:chrome        # Google Chrome: page widths at 375 and 1280, light and dark, then a typed café session to the recap
 ```
 
 ## What is not done
@@ -112,7 +113,7 @@ The full list, with evidence per acceptance criterion, is in [docs/acceptance-20
 - A fluent European Portuguese speaker has not reviewed the scenario, the gold set, the speech sentences or the voice.
 - No learner has used the app with a real microphone, so the real-input test (tasks 17 and 23) is not done. The synthetic run in `eval/transcripts/` is a stand-in.
 - The gold-set run on Claude is a paid step and has not been run.
-- Safari has not been run. The Quest 3 view (task 27) and the teacher interviews (phase 5) are not done.
+- Safari: the brief and play page were checked by eye on 2026-11-29; a full conversation in Safari has not been run. The Quest 3 view (task 27) and the teacher interviews (phase 5) are not done.
 
 ## Out of scope
 
