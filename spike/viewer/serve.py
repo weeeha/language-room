@@ -14,6 +14,7 @@ import ssl
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -24,8 +25,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         if self.media_dir and path.startswith("/media/"):
-            rel = path[len("/media/"):].split("?", 1)[0]
-            return os.path.join(self.media_dir, *rel.split("/"))
+            rel = unquote(path[len("/media/"):].split("?", 1)[0].split("#", 1)[0])
+            full = os.path.realpath(os.path.join(self.media_dir, *rel.split("/")))
+            media = os.path.realpath(self.media_dir)
+            # Only files inside media/, and never the TLS key and certificate in media/certs/.
+            inside = os.path.commonpath([full, media]) == media
+            if not inside or os.path.commonpath([full, os.path.join(media, "certs")]) == os.path.join(media, "certs"):
+                return os.path.join(media, ".refused", "not-served")
+            return full
         return super().translate_path(path)
 
     def end_headers(self):
@@ -71,6 +78,34 @@ def parse_args(argv=None):
     return args
 
 
+class TLSServer(ThreadingHTTPServer):
+    """HTTPS server that runs each TLS handshake in the request's own thread, with a
+    timeout, so a client that connects and never finishes the handshake cannot block accept()."""
+
+    handshake_timeout = 10
+
+    def __init__(self, address, handler, context):
+        self.context = context
+        super().__init__(address, handler)
+
+    def get_request(self):
+        sock, addr = self.socket.accept()
+        return self.context.wrap_socket(sock, server_side=True, do_handshake_on_connect=False), addr
+
+    def finish_request(self, request, client_address):
+        request.settimeout(self.handshake_timeout)
+        request.do_handshake()
+        request.settimeout(None)
+        super().finish_request(request, client_address)
+
+    def handle_error(self, request, client_address):
+        # A browser that rejects the self-signed certificate drops the handshake; that is not news.
+        import sys
+        if isinstance(sys.exc_info()[1], (ssl.SSLError, TimeoutError, ConnectionError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def build_server(args):
     media = os.path.abspath(args.media)
     os.makedirs(media, exist_ok=True)
@@ -80,12 +115,12 @@ def build_server(args):
         media_dir = media
         results_path = os.path.join(media, args.results_name)
 
-    server = ThreadingHTTPServer((args.host, args.port), partial(ServerHandler, directory=os.path.abspath(args.dir)))
-    if args.cert:
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.load_cert_chain(args.cert, args.key)
-        server.socket = context.wrap_socket(server.socket, server_side=True)
-    return server
+    handler = partial(ServerHandler, directory=os.path.abspath(args.dir))
+    if not args.cert:
+        return ThreadingHTTPServer((args.host, args.port), handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(args.cert, args.key)
+    return TLSServer((args.host, args.port), handler, context)
 
 
 def main():

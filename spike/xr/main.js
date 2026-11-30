@@ -15,11 +15,11 @@ import { describeVoice, probeVoice } from "./voice.mjs";
 // SparkXr's own default. Recorded with each run because fps depends on it.
 const FRAMEBUFFER_SCALE = 0.5;
 
-
 const readout = document.getElementById("readout");
 const micButton = document.getElementById("mic");
+const enterButton = document.getElementById("enter-vr");
 const params = parseTierParams(location.search);
-const state = (window.spikeXr = { params, vr: "checking", load: null, measuring: null, turns: [], voices: [] });
+const state = (window.spikeXr = { params, vr: "checking", load: null, measuring: null, turns: [], voices: [], postError: null });
 
 function show() {
   if (params.error) { readout.textContent = params.error; return; }
@@ -36,19 +36,28 @@ function show() {
   if (state.measuring) lines.push(`measuring ${state.measuring}`);
   for (const t of state.turns.filter((x) => !x.error)) {
     const g = meetsGoRule(t);
-    lines.push(`result    avg ${t.avgFps} / p5 ${t.p5Fps} / min ${t.minFps} fps over ${(t.durationMs / 1000).toFixed(1)} s at ${g.hz} Hz${g.assumedHz ? " (assumed)" : ""}: ${g.ok ? "meets" : "misses"} the go rule (avg ${g.needAvg}, p5 ${g.needP5})`);
+    const verdict = g.tooShort ? "too short to judge, run it again" : `${g.ok ? "meets" : "misses"} the go rule (avg ${g.needAvg}, p5 ${g.needP5})`;
+    lines.push(`result    avg ${t.avgFps} / p5 ${t.p5Fps} / min ${t.minFps} fps over ${(t.durationMs / 1000).toFixed(1)} s at ${g.hz} Hz${g.assumedHz ? " (assumed)" : ""}: ${verdict}`);
   }
   for (const v of state.voices) lines.push(`voice     ${v.summary}`);
+  if (state.postError) lines.push(`saving    failed: ${state.postError}. Records are on window.spikeXr.`);
   readout.textContent = lines.join("\n");
 }
 
 function post(record) {
-  fetch("/results", { method: "POST", body: JSON.stringify(record) }).catch(() => {});
+  fetch("/results", { method: "POST", body: JSON.stringify(record) })
+    .then((res) => { if (!res.ok) throw new Error(`HTTP ${res.status}`); })
+    .catch((err) => { state.postError = String(err?.message ?? err); show(); });
 }
 
-async function runVoiceProbe(inSession) {
+async function runVoiceProbe(inSession, stillInSession = () => inSession) {
   micButton.disabled = true;
   const record = await probeVoice({ inSession });
+  // A permission prompt can end the session; then the recording was not made in VR.
+  if (inSession && !stillInSession()) {
+    record.inSession = false;
+    record.error = [record.error, "the VR session ended during the probe"].filter(Boolean).join("; ");
+  }
   state.voices.push({ ...record, summary: describeVoice(record) });
   post(record);
   micButton.disabled = false;
@@ -58,7 +67,8 @@ async function runVoiceProbe(inSession) {
 micButton.addEventListener("click", () => runVoiceProbe(false));
 micButton.disabled = false;
 
-// Inside a session the page's buttons are out of reach, so the first trigger press runs the probe once.
+// Inside a session the page's buttons are out of reach, so the first trigger press after the
+// measurement runs the probe once. Presses during the settle window and the measurement are ignored.
 let voiceInThisSession = false;
 let triggersWired = false;
 function onSessionStart(renderer) {
@@ -67,9 +77,9 @@ function onSessionStart(renderer) {
   triggersWired = true;
   for (const i of [0, 1]) {
     renderer.xr.getController(i).addEventListener("select", () => {
-      if (voiceInThisSession) return;
+      if (voiceInThisSession || state.measuring) return;
       voiceInThisSession = true;
-      runVoiceProbe(true);
+      runVoiceProbe(true, () => renderer.xr.isPresenting);
     });
   }
 }
@@ -127,6 +137,8 @@ function start() {
       }
       state.load.loadMs = Math.round(performance.now() - started);
       state.load.splats = splats;
+      // Entering VR before the splat is ready would measure an empty or half-built scene.
+      enterButton.disabled = false;
       show();
     })
     .catch((err) => {
@@ -137,9 +149,18 @@ function start() {
       show();
     });
 
+  // A short buzz on the controllers marks the start and the end of the measurement,
+  // because the page's readout cannot be seen inside the headset.
+  function buzz() {
+    for (const source of renderer.xr.getSession()?.inputSources ?? []) {
+      source.gamepad?.hapticActuators?.[0]?.pulse?.(0.6, 150)?.catch?.(() => {});
+    }
+  }
+
   let run = null;
   function finish() {
     if (!run) return;
+    if (renderer.xr.isPresenting) buzz();
     const session = renderer.xr.getSession();
     const elapsed = run.times.length ? Math.round(run.times.at(-1) - run.times[0]) : 0;
     const summary = summarizeFrames(run.times, elapsed);
@@ -156,6 +177,23 @@ function start() {
     show();
   }
 
+  // SparkXr only logs a refused session to the console, which cannot be read in the headset.
+  if (navigator.xr) {
+    const xr = navigator.xr;
+    const requestSession = xr.requestSession.bind(xr);
+    xr.requestSession = async (...args) => {
+      try {
+        return await requestSession(...args);
+      } catch (err) {
+        const error = `${err?.name ?? "Error"}: ${err?.message ?? err}`;
+        state.vr = `could not start VR, ${error}`;
+        post({ kind: "xr-error", stage: "requestSession", refSpace: params.refSpace, error, userAgent: navigator.userAgent });
+        show();
+        throw err;
+      }
+    };
+  }
+
   new SparkXr({
     renderer,
     mode: "vr",
@@ -165,13 +203,19 @@ function start() {
     frameBufferScaleFactor: FRAMEBUFFER_SCALE,
     onReady(supported) {
       state.vr = supported ? "ready, press Enter VR" : "Immersive VR: not supported in this browser";
+      enterButton.hidden = !supported;
       show();
     },
     onEnterXr() {
       const session = renderer.xr.getSession();
       state.vr = "in session";
       run = { begin: performance.now() + params.settleMs, times: [], frameRate: session?.frameRate, supportedFrameRates: session?.supportedFrameRates };
-      state.measuring = "sit still for 2 s, then look slowly left, right, up and down";
+      state.measuring = "sit still for 2 s, then look slowly left, right, up and down until the second buzz";
+      // Taking the headset off hides the session without ending it. Stop the run there, so the
+      // time off the head is never counted as one long frame.
+      session?.addEventListener("visibilitychange", () => {
+        if (session.visibilityState !== "visible") finish();
+      });
       onSessionStart(renderer);
       show();
     },
@@ -183,6 +227,7 @@ function start() {
 
   renderer.setAnimationLoop((time, xrFrame) => {
     if (run && xrFrame && time >= run.begin) {
+      if (run.times.length === 0) buzz();
       run.times.push(time);
       if (time - run.times[0] >= params.durationMs) finish();
     }

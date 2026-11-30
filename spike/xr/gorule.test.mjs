@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GO_RULE, meetsGoRule } from "./gorule.mjs";
 
-const turn = (avgFps, p5Fps, sessionFrameRate) => ({ kind: "xr-turn", avgFps, p5Fps, sessionFrameRate, error: null });
+const turn = (avgFps, p5Fps, sessionFrameRate, durationMs = 20000) => ({ kind: "xr-turn", avgFps, p5Fps, sessionFrameRate, durationMs, error: null });
 
-test("the working rule is 90 percent average, 75 percent 5th percentile, 72 Hz when unknown", () => {
-  assert.deepEqual(GO_RULE, { avgShare: 0.9, p5Share: 0.75, fallbackHz: 72 });
+test("the working rule is 90 percent average, 75 percent 5th percentile, 72 Hz when unknown, 18 s or more", () => {
+  assert.deepEqual(GO_RULE, { avgShare: 0.9, p5Share: 0.75, fallbackHz: 72, minDurationMs: 18000 });
 });
 
 test("a tier at the line passes and one frame below fails", () => {
-  assert.deepEqual(meetsGoRule(turn(65, 54, 72)), { ok: true, hz: 72, needAvg: 65, needP5: 54, assumedHz: false });
+  assert.deepEqual(meetsGoRule(turn(65, 54, 72)), { ok: true, hz: 72, needAvg: 65, needP5: 54, assumedHz: false, tooShort: false });
   assert.equal(meetsGoRule(turn(64, 54, 72)).ok, false);
   assert.equal(meetsGoRule(turn(65, 53, 72)).ok, false);
 });
@@ -26,5 +26,12 @@ test("a run with an error never passes", () => {
 });
 
 test("the numbers can be changed in one place", () => {
-  assert.equal(meetsGoRule(turn(60, 40, 72), { avgShare: 0.8, p5Share: 0.5, fallbackHz: 72 }).ok, true);
+  assert.equal(meetsGoRule(turn(60, 40, 72), { avgShare: 0.8, p5Share: 0.5, fallbackHz: 72, minDurationMs: 18000 }).ok, true);
+});
+
+test("a run cut short is too short to judge, however fast it was", () => {
+  const r = meetsGoRule(turn(72, 72, 72, 3000));
+  assert.equal(r.ok, false);
+  assert.equal(r.tooShort, true);
+  assert.equal(meetsGoRule(turn(0, 0, 72, 0)).tooShort, true);
 });

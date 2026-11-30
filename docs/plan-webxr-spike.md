@@ -253,11 +253,11 @@ Steps 1 and 2 run without the headset. Steps 3 to 7 need Nick wearing the Quest 
 
 - [ ] **Step 3 (Nick): Open the page in the Quest browser** and accept the certificate warning. Expected: the readout shows load time and splat count, and "Enter VR" is offered. If the page says VR is not supported, stop: record it, and ask Nick whether to use the USB fallback (spec 6.4).
 
-- [ ] **Step 4 (Nick): Measure each tier.** For `?tier=500k`, `?tier=100k`, `?tier=500k&ref=floor`: Enter VR, sit still for 2 seconds, then look slowly left, right, up and down until the readout says the 20 seconds are done. Rate comfort from 1 to 5 for `local` and for `local-floor`.
+- [ ] **Step 4 (Nick): Test the microphone on the page first,** before entering VR, so the permission prompt never appears inside a session: press "Test the microphone", allow it, say a short sentence in Portuguese, listen to the playback.
 
-- [ ] **Step 5 (Nick): Test voice in the session.** In one session press the trigger, say a short sentence in Portuguese, listen to the playback. Then leave VR and press "Test the microphone" on the page.
+- [ ] **Step 5 (Nick): Measure each tier and test voice in VR.** For `?tier=500k`, `?tier=100k`, `?tier=500k&ref=floor`: wait for the splat count, Enter VR, sit still, and after the first buzz on the controllers look slowly left, right, up and down until the second buzz (about 20 seconds; if the controllers do not buzz, count 25 seconds). Then press the trigger once, say a short sentence, listen to the playback, and leave VR. Rate comfort from 1 to 5 for `local` and for `local-floor`. A run that ends early reads "too short to judge" and is run again.
 
-- [ ] **Step 6: Stop the server** and read `media/spike-xr-results.jsonl`. Expected: three `xr-turn` lines and two `voice` lines from the headset user agent.
+- [ ] **Step 6: Stop the server** and read `media/spike-xr-results.jsonl`. Expected: three `xr-turn` lines and four `voice` lines (one page, three in VR) from the headset user agent, and no `xr-error` line.
 
 - [ ] **Step 7: Fill the note from the records only.** Apply the go rule from spec 6.5 as Nick confirmed it. Write the decision on the first line: go (with the tier and reference space to use) or no-go (with the reason). Paste no IP address. Add the status line to Task 27 in `docs/implementation-plan.md`.
 
