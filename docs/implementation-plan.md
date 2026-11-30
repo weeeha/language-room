@@ -361,3 +361,4 @@ Expand after phase 4. Needs interviews with two or three teachers first; no assu
 ### Task 27: WebXR spike
 - Outline: test whether Spark renders in a WebXR session (unverified), frame rate on Quest 3 with the 100k and 500k tiers (unverified), voice in a headset browser, comfort of the spawn height. Needs the owner's headset.
 - Check: a short results note with fps per tier and a go or no-go. No product work before the note exists.
+- Expanded 2026-11-29: spec in [spec-webxr-spike.md](spec-webxr-spike.md), task plan in [plan-webxr-spike.md](plan-webxr-spike.md).
