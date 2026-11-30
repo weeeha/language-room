@@ -77,14 +77,18 @@ The page POSTs JSON to `/results`. `serve.py` appends each record, with `receive
 
 ```
 { "kind": "xr-turn", "tier": "500k" | "100k", "url": string, "splats": number, "loadMs": number,
-  "refSpace": "local" | "local-floor", "sessionFrameRate": number | null,
+  "refSpace": "local" | "local-floor", "framebufferScale": number, "sessionFrameRate": number | null,
   "supportedFrameRates": number[] | null, "frames": number, "avgFps": number, "minFps": number,
   "p5Fps": number, "durationMs": number, "userAgent": string, "error": string | null }
 
 { "kind": "voice", "inSession": boolean, "micGranted": boolean, "mimeType": string | null,
   "recordedBytes": number, "playedBack": boolean, "ttsPtPT": string[], "ttsPt": string[],
   "ttsTotal": number, "speechRecognition": boolean, "error": string | null }
+
+{ "kind": "xr-error", "stage": "requestSession", "refSpace": string, "error": string, "userAgent": string }
 ```
+
+`framebufferScale` and `xr-error` were added while building (2026-11-29): SparkXr renders at 0.5 scale by default, which fps depends on, and it only logs a refused session to the console, which cannot be read in the headset.
 
 ### 6.3 Measurement
 
